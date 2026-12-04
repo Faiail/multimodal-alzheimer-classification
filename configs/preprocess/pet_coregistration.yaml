@@ -1,3 +1,7 @@
 in_dir: data/raw/nifti
+mri_dir: data/processed/mri_brain
 out_dir: data/processed/pet_coregistered
+dataset_csv: data/processed/multimodal_raw_dataset.csv
+save_coreg_image: false
+n_workers: 24
 skip: true

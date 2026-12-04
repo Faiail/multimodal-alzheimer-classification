@@ -1,4 +1,10 @@
 in_dir: data/raw/nifti
+brain_dir: data/processed/mri_brain
 out_dir: data/processed/mri_atlas_registered
 template: data/processed/MNI152_T1_1mm.nii.gz
-skip: True
+atlas: data/processed/AAL3v1_1mm_197x233x189.nii.gz
+dataset_csv: data/processed/multimodal_raw_dataset.csv
+transform_type: Affine
+run_n4: true
+n_workers: 24
+skip: true
