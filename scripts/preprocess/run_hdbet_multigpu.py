@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import gzip
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -23,6 +25,8 @@ import threading
 import time
 from typing import List, Tuple
 
+import nibabel as nib
+import numpy as np
 import pandas as pd
 
 
@@ -91,6 +95,38 @@ def load_target_mris(dataset_csv: Path, raw_dir: Path, limit: int | None) -> Lis
     return files
 
 
+def _nifti_ndim(path: Path) -> int:
+    """Fast 348-byte NIfTI-1 header read to check ndim without loading pixel data."""
+    try:
+        with gzip.open(path, "rb") as f:
+            hdr = f.read(56)
+        if len(hdr) >= 56:
+            dim0 = struct.unpack("<h", hdr[40:42])[0]
+            if 1 <= dim0 <= 7:
+                return int(dim0)
+            dim0_be = struct.unpack(">h", hdr[40:42])[0]
+            if 1 <= dim0_be <= 7:
+                return int(dim0_be)
+    except Exception:
+        pass
+    return len(nib.load(str(path)).shape)
+
+
+def _stage_input_3d(src: Path, dst: Path) -> None:
+    """Symlinks 3D NIfTI directly; converts any 4D sMRI to 3D (frame 0) for hd-bet."""
+    if _nifti_ndim(src) == 3:
+        os.symlink(src, dst)
+        return
+    img = nib.load(str(src))
+    data = np.asanyarray(img.dataobj)
+    if data.ndim == 4:
+        data_3d = np.asarray(data[..., 0], dtype=np.float32)
+        print(f"  [4D->3D] {src.name}: shape={img.shape} -> {data_3d.shape} (frame 0)", flush=True)
+        nib.save(nib.Nifti1Image(data_3d, img.affine), str(dst))
+    else:
+        os.symlink(src, dst)
+
+
 def run_gpu_worker(
     gid: str,
     shard_files: List[str],
@@ -127,7 +163,7 @@ def run_gpu_worker(
                     src = raw_dir / fn
                     if not src.exists():
                         raise FileNotFoundError(f"Missing raw sMRI: {src}")
-                    os.symlink(src, tmp_in / fn)
+                    _stage_input_3d(src, tmp_in / fn)
 
                 lf.write(f"\n=== [GPU {gid}] Batch {b_idx}/{len(batches)} ({len(batch)} scans) ===\n")
                 lf.flush()
