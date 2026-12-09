@@ -42,8 +42,8 @@ criterion:
   name: CrossEntropyLoss
   config:
     weight:
-    - 0.9153
-    - 1.102
+    - 0.7278
+    - 1.5975
 optimizer:
   name: AdamW
   config:

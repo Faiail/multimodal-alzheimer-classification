@@ -3,6 +3,7 @@ mri_dir: data/processed/mri_atlas_registered
 pet_dir: data/processed/pet_atlas_registered
 atlas: data/processed/AAL3v1_1mm_197x233x189.nii.gz
 out_dir: data/processed/roi-features
+n_workers: 16
 skip: true
 pbar: true
 label:

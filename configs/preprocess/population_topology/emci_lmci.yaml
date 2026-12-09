@@ -1,0 +1,8 @@
+data: data/processed/splits/emci_lmci/dataset.csv
+out_dir: data/processed/population_topology/emci_lmci
+patient: PTID
+sex: true
+apoe4: true
+age: false
+age_threshold: 2.0
+lambda: 10.0

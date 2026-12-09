@@ -1,0 +1,28 @@
+general:
+  out_dir: data/processed/mm_gnn/emci_lmci/4
+  fold_id: 4
+  pbar: true
+  sex: PTGENDER
+  apoe4: APOE4
+  threshold: 0.0
+data:
+  train:
+    name: BrainFeatureExtractorDataset
+    config:
+      root: data/processed/roi-features
+      dataset: data/processed/splits/emci_lmci/folds/4/train.csv
+      mri_col: 0
+      pet_col: 3
+      filter_label_value: 0
+  population:
+    name: BrainFeatureExtractorDataset
+    config:
+      root: data/processed/roi-features
+      dataset: 
+        data/processed/population_topology/emci_lmci/population_dataset.csv
+      mri_col: 0
+      pet_col: 3
+      sort_by_node: true
+loader:
+  batch_size: 128
+  num_workers: 8

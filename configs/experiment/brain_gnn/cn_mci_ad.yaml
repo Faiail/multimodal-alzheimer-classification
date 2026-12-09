@@ -42,12 +42,12 @@ criterion:
   name: BrainGNNLoss
   config:
     weight:
-    - 1.1299
-    - 0.7248
-    - 1.3603
+    - 0.8887
+    - 0.7342
+    - 1.9507
     lambda1: 0.1
     lambda2: 0.1
-    eps: 1e-7
+    eps: 1e-07
 optimizer:
   name: AdamW
   config:

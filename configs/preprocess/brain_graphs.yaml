@@ -1,5 +1,6 @@
 in_dir: data/processed/roi-features
 out_dir: data/processed/brain_graphs
-pbar: True
+n_workers: 16
+pbar: true
 topk: 0.1
-skip: True
+skip: true

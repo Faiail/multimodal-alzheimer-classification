@@ -1,21 +1,33 @@
 #!/bin/bash
+set -euo pipefail
 
-TASKS=("cn_ad" "cn_mci" "mci_ad" "cn_mci_ad")
+ALL_TASKS=(
+    "cn_ad"
+    "cn_mci"
+    "mci_ad"
+    "cn_emci"
+    "cn_lmci"
+    "emci_lmci"
+    "emci_ad"
+    "lmci_ad"
+    "cn_mci_ad"
+)
 FOLDS=(0 1 2 3 4)
 
-# Filter by task if provided as first argument
-if [ -n "$1" ]; then
+if [ -n "${1:-}" ]; then
     TASKS=("$1")
+else
+    TASKS=("${ALL_TASKS[@]}")
 fi
 
-# Filter by fold if provided as second argument
-if [ -n "$2" ]; then
+if [ -n "${2:-}" ]; then
     FOLDS=("$2")
 fi
 
-# Activate virtual environment if available
-if [ -f ".venv/bin/activate" ]; then
-    source .venv/bin/activate
+if [ -x ".venv/bin/python" ]; then
+    RUNNER=(".venv/bin/python" "-u")
+else
+    RUNNER=("uv" "run")
 fi
 
 echo "=========================================================="
@@ -27,24 +39,13 @@ echo "=========================================================="
 for TASK in "${TASKS[@]}"; do
     for FOLD in "${FOLDS[@]}"; do
         CONFIG="configs/preprocess/mm_gnn/${TASK}/fold_${FOLD}.yaml"
-
         if [ ! -f "$CONFIG" ]; then
-            echo "Warning: Configuration file ${CONFIG} not found. Skipping."
-            continue
+            echo "Error: Configuration file ${CONFIG} not found." >&2
+            exit 1
         fi
-
         echo ""
-        echo ">>> Preprocessing Task: ${TASK} | Fold: ${FOLD} <<<"
-
-        python main.py preprocess \
-            --parameters "$CONFIG" \
-            --cls MMGraphProcessor
-
-        EXIT_CODE=$?
-        if [ $EXIT_CODE -ne 0 ]; then
-            echo "Error: Preprocessing failed on ${TASK} fold ${FOLD} with exit code ${EXIT_CODE}"
-            exit $EXIT_CODE
-        fi
+        echo ">>> Preprocessing MMGNN | Task: ${TASK} | Fold: ${FOLD} <<<"
+        "${RUNNER[@]}" main.py preprocess --parameters "$CONFIG" --cls MMGraphProcessor
     done
 done
 

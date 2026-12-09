@@ -28,8 +28,8 @@ criterion:
   name: CrossEntropyLoss
   config:
     weight:
-    - 0.9153
-    - 1.102
+    - 0.7278
+    - 1.5975
 optimizer:
   name: AdamW
   config:
@@ -45,7 +45,7 @@ scheduler:
   name: CosineAnnealingLR
   config:
     T_max: 50
-    eta_min: 1.0e-06
+    eta_min: 1e-06
 metrics:
   acc:
     name: MulticlassAccuracy

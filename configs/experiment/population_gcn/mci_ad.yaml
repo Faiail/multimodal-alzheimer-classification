@@ -27,13 +27,13 @@ criterion:
   name: CrossEntropyLoss
   config:
     weight:
-    - 0.7664
-    - 1.4384
+    - 0.9406
+    - 1.0674
 optimizer:
   name: AdamW
   config:
     lr: 0.01
-    weight_decay: 1.0e-05
+    weight_decay: 1e-05
 early_stop:
   name: EarlyStopping
   config:

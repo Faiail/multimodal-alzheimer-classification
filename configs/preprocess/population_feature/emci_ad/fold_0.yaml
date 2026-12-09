@@ -1,0 +1,6 @@
+fold: data/processed/splits/emci_ad/folds/0
+data: data/processed/population_topology/emci_ad/population_dataset.csv
+test: data/processed/splits/emci_ad/test.csv
+features: data/processed/roi-features
+out_dir: data/processed/population_topology/emci_ad/0
+seed: 42
