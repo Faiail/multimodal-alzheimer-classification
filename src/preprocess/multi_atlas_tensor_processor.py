@@ -266,23 +266,42 @@ class MultiAtlasTensorProcessor:
         count_skipped = 0
         count_no_files = 0
 
+        strict_pet_pairing = ("pet_scan_id" in df.columns) or ("pet_file" in df.columns)
+        strict_mri_pairing = ("mri_scan_id" in df.columns) or ("mri_file" in df.columns)
+
         for _, row in tqdm(df.iterrows(), total=len(df), desc="Extracting Multi-Atlas SafeTensors"):
             ptid, scan_id = self._extract_id_tokens(row)
 
-            # Match sMRI file
+            # Match sMRI file (visit-level strict when CSV provides mri_file / mri_scan_id)
             mri_path: Optional[Path] = None
-            if scan_id and scan_id in mri_by_scan:
+            exp_mri = str(row["mri_file"]).strip() if ("mri_file" in row and pd.notna(row["mri_file"])) else ""
+            if exp_mri and exp_mri.lower() not in ("nan", "none", "") and (self.mri_dir / exp_mri).exists():
+                mri_path = self.mri_dir / exp_mri
+            elif scan_id and scan_id in mri_by_scan:
                 mri_path = mri_by_scan[scan_id]
-            elif ptid and ptid in mri_by_patient:
+            elif (not strict_mri_pairing) and ptid and ptid in mri_by_patient:
                 mri_path = mri_by_patient[ptid][0]
 
-            # Match PET file
+            # Match PET file (visit-level strict; NO cross-visit patient fallback!)
             pet_path: Optional[Path] = None
             if self.extract_pet:
-                if scan_id and scan_id in pet_by_scan:
-                    pet_path = pet_by_scan[scan_id]
-                elif ptid and ptid in pet_by_patient:
-                    pet_path = pet_by_patient[ptid][0]
+                if strict_pet_pairing:
+                    exp_pet = str(row["pet_file"]).strip() if ("pet_file" in row and pd.notna(row["pet_file"])) else ""
+                    pet_sid = str(row["pet_scan_id"]).strip() if ("pet_scan_id" in row and pd.notna(row["pet_scan_id"])) else ""
+                    if pet_sid and pet_sid.lower() not in ("nan", "none", "") and not pet_sid.startswith("I"):
+                        try:
+                            pet_sid = f"I{int(float(pet_sid))}"
+                        except ValueError:
+                            pet_sid = f"I{pet_sid}"
+                    if exp_pet and exp_pet.lower() not in ("nan", "none", "") and (self.pet_dir / exp_pet).exists():
+                        pet_path = self.pet_dir / exp_pet
+                    elif pet_sid and pet_sid in pet_by_scan:
+                        pet_path = pet_by_scan[pet_sid]
+                else:
+                    if scan_id and scan_id in pet_by_scan:
+                        pet_path = pet_by_scan[scan_id]
+                    elif ptid and ptid in pet_by_patient:
+                        pet_path = pet_by_patient[ptid][0]
 
             has_mri = mri_path is not None and mri_path.exists()
             has_pet = pet_path is not None and pet_path.exists()
@@ -365,18 +384,12 @@ class MultiAtlasTensorProcessor:
             save_file(tensors_to_save, str(st_path))
             count_created += 1
 
-        # Augment dataframe with tracking columns
+        # Update tracking columns in-place (never duplicate existing columns)
         df = df.copy()
-        extra_df = pd.DataFrame(
-            {
-                "has_mri": has_mri_list,
-                "has_pet": has_pet_list,
-                "has_both": has_both_list,
-                "multi_atlas_safetensor": safetensor_file_list,
-            },
-            index=df.index,
-        )
-        df = pd.concat([df, extra_df], axis=1)
+        df["has_mri"] = has_mri_list
+        df["has_pet"] = has_pet_list
+        df["has_both"] = has_both_list
+        df["multi_atlas_safetensor"] = safetensor_file_list
 
         self.output_csv.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(self.output_csv, index=False)

@@ -1,10 +1,36 @@
 #!/bin/bash
+set -euo pipefail
 
-echo "CN vs AD"
-uv run main.py preprocess --parameters configs/preprocess/splits/cn_ad.yaml --cls SplitProcessor
-echo "CN vs MCI vs AD"
-uv run main.py preprocess --parameters configs/preprocess/splits/cn_mci_ad.yaml --cls SplitProcessor
-echo "CN vs MCI"
-uv run main.py preprocess --parameters configs/preprocess/splits/cn_mci.yaml --cls SplitProcessor
-echo "MCI vs AD"
-uv run main.py preprocess --parameters configs/preprocess/splits/mci_ad.yaml --cls SplitProcessor
+ALL_TASKS=(
+    "cn_ad"
+    "cn_mci"
+    "mci_ad"
+    "cn_emci"
+    "cn_lmci"
+    "emci_lmci"
+    "emci_ad"
+    "lmci_ad"
+    "cn_mci_ad"
+)
+
+if [ "$#" -gt 0 ]; then
+    TASKS=("$@")
+else
+    TASKS=("${ALL_TASKS[@]}")
+fi
+
+if [ -x ".venv/bin/python" ]; then
+    RUNNER=(".venv/bin/python")
+else
+    RUNNER=("uv" "run")
+fi
+
+for TASK in "${TASKS[@]}"; do
+    CFG="configs/preprocess/splits/${TASK}.yaml"
+    if [ ! -f "$CFG" ]; then
+        echo "Error: split config not found: $CFG" >&2
+        exit 1
+    fi
+    echo "=== Generating splits for: ${TASK} (${CFG}) ==="
+    "${RUNNER[@]}" main.py preprocess --parameters "$CFG" --cls SplitProcessor
+done

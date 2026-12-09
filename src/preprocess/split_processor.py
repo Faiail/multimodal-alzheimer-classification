@@ -20,6 +20,7 @@ class SplitProcessor:
         self.classes = general_parameters.get(
             ParameterKeys.CLASSES, ["CN", "MCI", "AD"]
         )
+        self.class_mapping = general_parameters.get("class_mapping", None) or {}
         self.seed = general_parameters.get(ParameterKeys.SEED, 42)
         self.n_splits = general_parameters.get(ParameterKeys.N_SPLITS, 5)
         for i in range(self.n_splits):
@@ -36,7 +37,11 @@ class SplitProcessor:
         self.class_col = dataset_parameters.get(ParameterKeys.CLASSES)
 
     def launch(self):
-        cons_dataset = self.df[self.df[self.class_col].isin(self.classes)].copy().reset_index(drop=True)
+        df_work = self.df.copy()
+        if self.class_mapping:
+            df_work[self.class_col] = df_work[self.class_col].replace(self.class_mapping)
+
+        cons_dataset = df_work[df_work[self.class_col].isin(self.classes)].copy().reset_index(drop=True)
         # Remap labels to 0 .. C - 1 based on the ordering in self.classes
         class_to_label = {cls_name: idx for idx, cls_name in enumerate(self.classes)}
         cons_dataset["label"] = cons_dataset[self.class_col].map(class_to_label).astype(int)
@@ -59,6 +64,12 @@ class SplitProcessor:
             val_df.to_csv(f"{self.out_dir}/folds/{ix}/val.csv", index=False)
         test_df.to_csv(f"{self.out_dir}/test.csv", index=False)
         cons_dataset.to_csv(f"{self.out_dir}/dataset.csv", index=False)
+
+        counts = cons_dataset[self.class_col].value_counts().to_dict()
+        print(
+            f"  Saved splits to {self.out_dir} | total={len(cons_dataset)} "
+            f"(train_val={len(train_val_df)}, test={len(test_df)}) | classes={counts}"
+        )
 
 
 

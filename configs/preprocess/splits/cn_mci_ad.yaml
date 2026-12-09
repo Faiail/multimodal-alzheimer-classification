@@ -7,9 +7,11 @@ general:
     - CN
     - MCI
     - AD
+  class_mapping:
+    EMCI: MCI
+    LMCI: MCI
 
 data:
   data_root: data/processed/all_features_multimodal.csv
   patient: PTID
   classes: original_class
-

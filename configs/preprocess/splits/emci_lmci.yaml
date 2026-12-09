@@ -1,0 +1,13 @@
+general:
+  out_dir: data/processed/splits/emci_lmci
+  seed: 42
+  n_splits: 5
+  test_size: 10
+  classes:
+    - EMCI
+    - LMCI
+
+data:
+  data_root: data/processed/all_features_multimodal.csv
+  patient: PTID
+  classes: original_class
