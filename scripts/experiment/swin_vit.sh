@@ -1,10 +1,36 @@
 #!/bin/bash
+set -euo pipefail
 
 mkdir -p outs/experiment/swin_vit
-sbatch --array=0-4 --job-name swin -o outs/experiment/swin_vit/cn_ad-%a.out -e outs/experiment/swin_vit/cn_ad-%a.out ./slurms/launch_experiment --parameters="configs/experiment/swin_vit/cn_ad.yaml" --cls VisualRun
 
-sbatch --array=0-4 --job-name swin -o outs/experiment/swin_vit/cn_mci_ad-%a.out -e outs/experiment/swin_vit/cn_mci_ad-%a.out ./slurms/launch_experiment --parameters="configs/experiment/swin_vit/cn_mci_ad.yaml" --cls VisualRun
+ALL_TASKS=(
+    "cn_ad"
+    "cn_mci"
+    "mci_ad"
+    "cn_emci"
+    "cn_lmci"
+    "emci_lmci"
+    "emci_ad"
+    "lmci_ad"
+    "cn_mci_ad"
+)
 
-sbatch --array=0-4 --job-name swin -o outs/experiment/swin_vit/cn_mci-%a.out -e outs/experiment/swin_vit/cn_mci-%a.out ./slurms/launch_experiment --parameters="configs/experiment/swin_vit/cn_mci.yaml" --cls VisualRun
+if [ "$#" -gt 0 ]; then
+    TASKS=("$@")
+else
+    TASKS=("${ALL_TASKS[@]}")
+fi
 
-sbatch --array=0-4 --job-name swin -o outs/experiment/swin_vit/mci_ad-%a.out -e outs/experiment/swin_vit/mci_ad-%a.out ./slurms/launch_experiment --parameters="configs/experiment/swin_vit/mci_ad.yaml" --cls VisualRun
+for TASK in "${TASKS[@]}"; do
+    CFG="configs/experiment/swin_vit/${TASK}.yaml"
+    if [ ! -f "$CFG" ]; then
+        echo "Error: config not found: $CFG" >&2
+        exit 1
+    fi
+    echo "Submitting swin_vit | task=${TASK} (folds 0-4)..."
+    sbatch --array=0-4 \
+           --job-name "swin_${TASK}" \
+           -o "outs/experiment/swin_vit/${TASK}-%a.out" \
+           -e "outs/experiment/swin_vit/${TASK}-%a.out" \
+           ./slurms/launch_experiment --parameters="$CFG" --cls VisualRun
+done

@@ -1,0 +1,74 @@
+general:
+  out_dir: models/resnet50/cn_lmci
+  device: cuda
+  pbar: true
+  num_epochs: 150
+data:
+  train:
+    name: VisualDataset
+    config:
+      multimodal_root: data/processed/multimodal-tensors
+      fold_root: data/processed/splits/cn_lmci
+      split: train
+  val:
+    name: VisualDataset
+    config:
+      multimodal_root: data/processed/multimodal-tensors
+      fold_root: data/processed/splits/cn_lmci
+      split: val
+  test:
+    name: VisualDataset
+    config:
+      multimodal_root: data/processed/multimodal-tensors
+      fold_root: data/processed/splits/cn_lmci
+      split: test
+loader:
+  batch_size: 8
+  shuffle: true
+  drop_last: false
+  num_workers: 8
+model:
+  name: ResNet
+  config:
+    n_layers: 50
+    spatial_dims: 3
+    in_channels: 2
+    num_classes: 2
+criterion:
+  name: CrossEntropyLoss
+  config:
+    weight:
+    - 0.6094
+    - 2.7857
+optimizer:
+  name: AdamW
+  config:
+    lr: 0.0001
+    weight_decay: 0.0001
+early_stop:
+  name: EarlyStopping
+  config:
+    verbose: true
+    patience: 10
+    path: model.pt
+scheduler:
+  name: CosineAnnealingLR
+  config:
+    T_max: 50
+    eta_min: 1e-06
+metrics:
+  acc:
+    name: MulticlassAccuracy
+    config:
+      num_classes: 2
+      average: macro
+  f1-score:
+    name: MulticlassF1Score
+    config:
+      num_classes: 2
+      average: macro
+  auc:
+    name: MulticlassAUROC
+    config:
+      num_classes: 2
+      average: macro
