@@ -1,51 +1,60 @@
 #!/bin/bash
+set -euo pipefail
 
-TASKS=("cn_ad" "cn_mci" "mci_ad" "cn_mci_ad")
+ALL_TASKS=(
+    "cn_ad"
+    "cn_mci"
+    "mci_ad"
+    "cn_emci"
+    "cn_lmci"
+    "emci_lmci"
+    "emci_ad"
+    "lmci_ad"
+    "cn_mci_ad"
+)
 FOLDS=(0 1 2 3 4)
 
-# Filter by task if provided as first argument
-if [ -n "$1" ]; then
+# Optional arg 1: specific task (or "all" to run all 9 tasks)
+if [ -n "${1:-}" ] && [ "$1" != "all" ]; then
     TASKS=("$1")
+else
+    TASKS=("${ALL_TASKS[@]}")
 fi
 
-# Filter by fold if provided as second argument
-if [ -n "$2" ]; then
+# Optional arg 2: specific fold (0..4)
+if [ -n "${2:-}" ]; then
     FOLDS=("$2")
 fi
 
-# Activate virtual environment if available
-if [ -f ".venv/bin/activate" ]; then
-    source .venv/bin/activate
+if [ -x ".venv/bin/python" ]; then
+    PY=(".venv/bin/python" "-u")
+else
+    PY=("uv" "run")
 fi
+
+mkdir -p "outs/experiment/hi_gnn"
 
 echo "=========================================================="
 echo " Starting Local Execution for HiGNN"
+echo " CUDA_VISIBLE_DEVICES: ${CUDA_VISIBLE_DEVICES:-default}"
 echo " Tasks: ${TASKS[*]}"
 echo " Folds: ${FOLDS[*]}"
 echo "=========================================================="
 
 for TASK in "${TASKS[@]}"; do
     CONFIG="configs/experiment/hi_gnn/${TASK}.yaml"
-    
     if [ ! -f "$CONFIG" ]; then
-        echo "Warning: Configuration file ${CONFIG} not found. Skipping."
-        continue
+        echo "Error: Configuration file ${CONFIG} not found." >&2
+        exit 1
     fi
 
     for FOLD in "${FOLDS[@]}"; do
         echo ""
-        echo ">>> Running Task: ${TASK} | Fold: ${FOLD} <<<"
-
-        python main.py experiment \
+        echo ">>> [HiGNN] Task: ${TASK} | Fold: ${FOLD} ($(date +%H:%M:%S)) <<<"
+        "${PY[@]}" main.py experiment \
             --parameters "$CONFIG" \
             --cls HiGNNRun \
             --fold "$FOLD"
-
-        EXIT_CODE=$?
-        if [ $EXIT_CODE -ne 0 ]; then
-            echo "Error: Execution failed on ${TASK} fold ${FOLD} with exit code ${EXIT_CODE}"
-            exit $EXIT_CODE
-        fi
     done
 done
 
