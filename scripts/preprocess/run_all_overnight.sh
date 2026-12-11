@@ -51,6 +51,15 @@ LOG_FILE="${LOG_DIR}/downstream_preprocess_$(date +%Y%m%d_%H%M%S).log"
       echo ">>> STAGE 6/6: Multi-Atlas SafeTensors SKIPPED (--skip-multiatlas)"
   fi
 
+  if [ -d "models/lassonet" ] && [ "$(find models/lassonet -name top_indices.safetensors 2>/dev/null | wc -l)" -gt 0 ]; then
+      echo ""
+      echo ">>> STAGE 7/7: Song et al. (2026) Population Graphs (all 9 tasks x 5 folds)..."
+      ./scripts/preprocess/song_graphs_local.sh
+  else
+      echo ""
+      echo ">>> STAGE 7/7: Song et al. (2026) Graphs SKIPPED (run KGLassoNet first to generate models/lassonet/<task>/<fold>/top_indices.safetensors)"
+  fi
+
   echo ""
   echo "========================================================================"
   echo "FINAL READINESS AUDIT (READY FOR HPC RSYNC)"
@@ -62,6 +71,7 @@ LOG_FILE="${LOG_DIR}/downstream_preprocess_$(date +%Y%m%d_%H%M%S).log"
   echo "  population_topology     : $(ls -d data/processed/population_topology/*/ 2>/dev/null | wc -l) / 9 tasks"
   echo "  mm_gnn                  : $(ls -d data/processed/mm_gnn/*/ 2>/dev/null | wc -l) / 9 tasks"
   echo "  multi_atlas_safetensors : $(ls data/processed/multi_atlas_safetensors/*.safetensors 2>/dev/null | wc -l) / 7081"
+  echo "  song_graphs             : $(find -L data/processed/song_graphs -name graph.pt 2>/dev/null | wc -l) / 45 folds"
   echo ""
   du -shL \
     data/processed/all_features_multimodal.csv \
@@ -72,7 +82,8 @@ LOG_FILE="${LOG_DIR}/downstream_preprocess_$(date +%Y%m%d_%H%M%S).log"
     data/processed/brain_graphs \
     data/processed/population_topology \
     data/processed/mm_gnn \
-    data/processed/multi_atlas_safetensors 2>/dev/null || true
+    data/processed/multi_atlas_safetensors \
+    data/processed/song_graphs 2>/dev/null || true
 
   echo ""
   echo "========================================================================"

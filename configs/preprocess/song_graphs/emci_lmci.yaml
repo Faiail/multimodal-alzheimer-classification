@@ -1,0 +1,11 @@
+general:
+  out_dir: data/processed/song_graphs/emci_lmci
+  n_splits: 5
+  knn: 20
+  pbar: true
+  skip: true
+data:
+  topk: models/lassonet/emci_lmci
+  data_root: data/processed/splits/emci_lmci
+  name: data/processed/splits/emci_lmci/dataset.csv
+  features: data/processed/multi_atlas_safetensors

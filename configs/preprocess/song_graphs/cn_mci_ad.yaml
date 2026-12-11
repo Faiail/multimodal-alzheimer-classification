@@ -1,0 +1,11 @@
+general:
+  out_dir: data/processed/song_graphs/cn_mci_ad
+  n_splits: 5
+  knn: 20
+  pbar: true
+  skip: true
+data:
+  topk: models/lassonet/cn_mci_ad
+  data_root: data/processed/splits/cn_mci_ad
+  name: data/processed/splits/cn_mci_ad/dataset.csv
+  features: data/processed/multi_atlas_safetensors

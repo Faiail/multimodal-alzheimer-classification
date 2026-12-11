@@ -11,6 +11,7 @@ from .brain_gnn_processor import BrainGNNProcessor
 from .mm_gnn_processor import MMGraphProcessor
 from .multi_atlas_processor import MultiAtlasProcessor
 from .multi_atlas_tensor_processor import MultiAtlasTensorProcessor
+from .song_graph_processor import SongGraphProcessor
 
 
 def exe_preprocess_command(
@@ -35,6 +36,7 @@ __all__ = [
     "MMGraphProcessor",
     "MultiAtlasProcessor",
     "MultiAtlasTensorProcessor",
+    "SongGraphProcessor",
     "exe_preprocess_command",
 ]
 

@@ -27,6 +27,9 @@ fi
 if [ -d "data/processed/multi_atlas_safetensors" ] && [ "$(ls -A data/processed/multi_atlas_safetensors 2>/dev/null | wc -l)" -gt 0 ]; then
     ITEMS+=("data/processed/multi_atlas_safetensors")
 fi
+if [ -d "data/processed/song_graphs" ] && [ "$(ls -A data/processed/song_graphs 2>/dev/null | wc -l)" -gt 0 ]; then
+    ITEMS+=("data/processed/song_graphs")
+fi
 
 echo "========================================================================"
 echo "Syncing preprocessed datasets to HPC: ${REMOTE_DATA}"
