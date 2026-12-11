@@ -1,0 +1,55 @@
+general:
+  out_dir: models/song/cn_mci_ad
+  device: cuda
+  num_epochs: 200
+data:
+  graph: data/processed/song_graphs/cn_mci_ad
+model:
+  name: SongGraphAttentionNet
+  config:
+    num_nodes: 7081
+    in_dim: 144
+    gcn_hidden: 64
+    attn_dk: 64
+    mlp_hidden: 64
+    num_classes: 3
+    dropout: 0.1
+criterion:
+  name: CrossEntropyLoss
+  config:
+    weight:
+    - 0.8887
+    - 0.7342
+    - 1.9507
+optimizer:
+  name: AdamW
+  config:
+    lr: 0.005
+    weight_decay: 0.0005
+early_stop:
+  name: EarlyStopping
+  config:
+    verbose: true
+    patience: 20
+    path: model.pt
+scheduler:
+  name: CosineAnnealingLR
+  config:
+    T_max: 200
+    eta_min: 1.0e-05
+metrics:
+  acc:
+    name: MulticlassAccuracy
+    config:
+      num_classes: 3
+      average: macro
+  f1-score:
+    name: MulticlassF1Score
+    config:
+      num_classes: 3
+      average: macro
+  auc:
+    name: MulticlassAUROC
+    config:
+      num_classes: 3
+      average: macro
