@@ -36,3 +36,5 @@ pyscript*.m
 !configs/AAL3/*.nii.gz
 configs/trash
 scripts/trash
+.env
+*.csv

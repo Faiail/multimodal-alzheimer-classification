@@ -1,0 +1,58 @@
+general:
+  out_dir: models/kgt_encoder
+  device: cuda
+  pbar: true
+  num_epochs: 5
+  seed: 42
+  use_amp: true
+  grad_clip: 1.0
+  roi_sample_weight: 5.0
+  roi_cuis: configs/aal90_roi_cuis.csv
+  embedding_out_dir: data/processed/brain_kg
+  knn: 8
+data:
+  train:
+    name: KGTKnowledgeDataset
+    config:
+      parquet_path: data/processed/brain_kg/train.parquet
+      model_name: sentence-transformers/all-mpnet-base-v2
+      max_head_length: 32
+      max_right_length: 96
+  val:
+    name: KGTKnowledgeDataset
+    config:
+      parquet_path: data/processed/brain_kg/val.parquet
+      model_name: sentence-transformers/all-mpnet-base-v2
+      max_head_length: 32
+      max_right_length: 96
+loader:
+  batch_size: 256
+  shuffle: true
+  drop_last: true
+  num_workers: 4
+  pin_memory: true
+model:
+  name: KGTKnowledgeEncoder
+  config:
+    model_name: sentence-transformers/all-mpnet-base-v2
+    gradient_checkpointing: false
+criterion:
+  name: KGTContrastiveLoss
+  config:
+    temperature: 0.05
+    symmetric: true
+optimizer:
+  name: AdamW
+  config:
+    lr: 1.0e-05
+    weight_decay: 0.01
+early_stop:
+  name: EarlyStopping
+  config:
+    verbose: true
+    patience: 2
+    path: model.pt
+scheduler:
+  name: HuggingFaceCosineScheduler
+  config:
+    num_warmup_epochs: 0.2

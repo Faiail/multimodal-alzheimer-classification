@@ -1,0 +1,21 @@
+general:
+  out_dir: data/processed/brain_kg
+  out_file: brain_kg.parquet
+  device: cuda
+  skip: false
+  min_pmid_count: 2
+  two_hop: true
+  use_biolord: true
+  use_agct: true
+  use_mrdef_definitions: true
+  max_biolord_scan: null
+data:
+  semmeddb: data/raw/kg/semmeddb/semmedVER43_2024_R_PREDICATION.csv.gz
+  roi_cuis: configs/aal90_roi_cuis.csv
+  aderc: data/raw/kg/aderc/all_dec
+  biorel: data/raw/kg/biorel/biorel.parquet
+  agct: data/raw/kg/agct/agct.parquet
+  quickumls_dir: null
+  mrconso: data/raw/kg/umls/MRCONSO.RRF
+  mrsty: data/raw/kg/umls/MRSTY.RRF
+  mrdef: data/raw/kg/umls/MRDEF.RRF
