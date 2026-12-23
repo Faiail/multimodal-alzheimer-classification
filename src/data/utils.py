@@ -17,3 +17,4 @@ class BatchKeys(StrEnum):
     HAS_PET = "has_pet"
     CONCAT = "concat"
     SMRI = "smri"
+    EMBEDDINGS = "embeddings"
