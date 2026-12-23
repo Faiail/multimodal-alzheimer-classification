@@ -1,0 +1,65 @@
+general:
+  out_dir: models/kgt/cae/cn_ad
+  data_root: data/processed/kgt_cae_features/cn_ad
+  atlas: data/processed/atlases_1mm_197x233x189/AAL1_1mm_197x233x189.nii.gz
+  num_rois: 90
+  device: cuda
+  pbar: true
+  num_epochs: 30
+  seed: 42
+  use_amp: true
+data:
+  train:
+    name: CAEDataset
+    config:
+      root: data/processed/multimodal-tensors
+      dataset: data/processed/splits/cn_ad
+      split: train
+  val:
+    name: CAEDataset
+    config:
+      root: data/processed/multimodal-tensors
+      dataset: data/processed/splits/cn_ad
+      split: val
+  test:
+    name: CAEDataset
+    config:
+      root: data/processed/multimodal-tensors
+      dataset: data/processed/splits/cn_ad/dataset.csv
+      return_fname: true
+loader:
+  batch_size: 8
+  shuffle: true
+  drop_last: false
+  num_workers: 4
+  pin_memory: true
+model:
+  name: CAE
+  config:
+    in_channels: 1
+    channels:
+    - 16
+    - 32
+    - 64
+    - 128
+criterion:
+  name: MSELoss
+  config: {}
+optimizer:
+  name: Adam
+  config:
+    lr: 0.001
+    weight_decay: 0.0
+early_stop:
+  name: EarlyStopping
+  config:
+    verbose: true
+    patience: 5
+    path: model.pt
+scheduler:
+  name: ReduceLROnPlateau
+  config:
+    mode: min
+    factor: 0.5
+    patience: 2
+    min_lr: 1.0e-05

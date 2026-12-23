@@ -7,6 +7,7 @@ from .mm_gnn_run import MMGNNRun
 from .lasso_net_run import LassoNetRun
 from .song_run import SongRun
 from .kgt_encoder_run import KGTEncoderRun
+from .kgt_cae_run import CAERun
 
 
 def exe_experiment(parameters: dict, cls: str):
