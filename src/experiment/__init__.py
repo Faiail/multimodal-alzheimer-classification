@@ -8,6 +8,7 @@ from .lasso_net_run import LassoNetRun
 from .song_run import SongRun
 from .kgt_encoder_run import KGTEncoderRun
 from .kgt_cae_run import CAERun
+from .kgt_run import KGTRun
 
 
 def exe_experiment(parameters: dict, cls: str):

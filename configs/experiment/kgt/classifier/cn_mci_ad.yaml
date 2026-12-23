@@ -1,0 +1,85 @@
+general:
+  out_dir: models/kgt/classifier/cn_mci_ad
+  device: cuda
+  pbar: true
+  num_epochs: 100
+  seed: 42
+data:
+  train:
+    name: KGTDataset
+    config:
+      image_root: data/processed/kgt_cae_features/cn_mci_ad
+      feature_file: data/processed/brain_kg/aal90_knowledge_embeddings.safetensors
+      fold_root: data/processed/splits/cn_mci_ad
+      atlas_path: data/processed/atlases_1mm_197x233x189/AAL1_1mm_197x233x189.nii.gz
+      split: train
+      knn: 8
+  val:
+    name: KGTDataset
+    config:
+      image_root: data/processed/kgt_cae_features/cn_mci_ad
+      feature_file: data/processed/brain_kg/aal90_knowledge_embeddings.safetensors
+      fold_root: data/processed/splits/cn_mci_ad
+      atlas_path: data/processed/atlases_1mm_197x233x189/AAL1_1mm_197x233x189.nii.gz
+      split: val
+      knn: 8
+  test:
+    name: KGTDataset
+    config:
+      image_root: data/processed/kgt_cae_features/cn_mci_ad
+      feature_file: data/processed/brain_kg/aal90_knowledge_embeddings.safetensors
+      fold_root: data/processed/splits/cn_mci_ad
+      atlas_path: data/processed/atlases_1mm_197x233x189/AAL1_1mm_197x233x189.nii.gz
+      split: test
+      knn: 8
+loader:
+  batch_size: 16
+  shuffle: true
+  drop_last: false
+  num_workers: 4
+  pin_memory: true
+model:
+  name: KGT
+  config:
+    img_dim: 128
+    know_dim: 768
+    hidden_dim: 128
+    num_layers: 3
+    heads: 4
+    pool_ratio: 0.9
+    dropout: 0.2
+    attn_dropout: 0.1
+    num_classes: 3
+criterion:
+  name: CrossEntropyLoss
+  config:
+    weight:
+    - 0.8887
+    - 0.7342
+    - 1.9507
+optimizer:
+  name: Adam
+  config:
+    lr: 0.001
+early_stop:
+  name: EarlyStopping
+  config:
+    verbose: true
+    patience: 20
+    path: model.pt
+metrics:
+  acc:
+    name: MulticlassAccuracy
+    config:
+      num_classes: 3
+      average: macro
+  f1-score:
+    name: MulticlassF1Score
+    config:
+      num_classes: 3
+      average: macro
+  auc:
+    name: MulticlassAUROC
+    config:
+      num_classes: 3
+      average: macro
